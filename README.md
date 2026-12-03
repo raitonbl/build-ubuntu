@@ -12,6 +12,7 @@ Published as `ghcr.io/raitonbl/build-ubuntu`.
 | trivy | 0.76.2 |
 | bun | 1.4.5 |
 | zola | 0.23.6 |
+| gh | 2.106.0 |
 
 - **Base:** `ubuntu:26.04`, pinned by digest.
 - **Packages:** `ca-certificates curl gcc git libc6-dev make python3 unzip`. `gcc` and `libc6-dev` are there because `go test -race` needs cgo; `python3` runs the docs checks.

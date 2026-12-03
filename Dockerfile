@@ -7,6 +7,8 @@ ARG TRIVY_VERSION=0.76.2
 ARG TRIVY_SHA256=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 ARG BUN_VERSION=1.4.5
 ARG BUN_SHA256=94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb
+ARG GH_VERSION=2.106.0
+ARG GH_SHA256=a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033
 ARG ZOLA_VERSION=0.23.6
 ARG ZOLA_SHA256=8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4
 
@@ -31,6 +33,8 @@ RUN fetch() { curl -fsSLo "$1" "$2" && echo "$3  $1" | sha256sum -c -; }; \
     ln -s bun /usr/local/bin/bunx; \
     fetch zola.tgz "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz" "$ZOLA_SHA256"; \
     tar -xzf zola.tgz -C /usr/local/bin zola; \
+    fetch gh.tgz "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" "$GH_SHA256"; \
+    tar -xzf gh.tgz --strip-components=2 -C /usr/local/bin "gh_${GH_VERSION}_linux_amd64/bin/gh"; \
     rm -rf /tmp/tools
 WORKDIR /
 
@@ -38,7 +42,7 @@ WORKDIR /
 ENV PATH=/usr/local/go/bin:/root/go/bin:$PATH \
     GOTOOLCHAIN=local
 
-RUN go version && golangci-lint version && trivy --version && bun --version && bunx --version && python3 --version && zola --version
+RUN go version && golangci-lint version && trivy --version && bun --version && bunx --version && python3 --version && zola --version && gh --version
 
 LABEL org.opencontainers.image.source="https://github.com/raitonbl/build-ubuntu" \
-      org.opencontainers.image.description="CI image bzxdc on Ubuntu 26.04 with Go, golangci-lint, trivy, bun and zola"
+      org.opencontainers.image.description="CI image bzxdc on Ubuntu 26.04 with Go, golangci-lint, trivy, bun, zola and gh"
