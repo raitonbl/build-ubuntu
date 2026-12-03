@@ -16,6 +16,7 @@ Published as `ghcr.io/raitonbl/build-ubuntu`.
 - **Base:** `ubuntu:26.04`, pinned by digest.
 - **Packages:** `ca-certificates curl gcc git libc6-dev make unzip`. `gcc` and `libc6-dev` are there because `go test -race` needs cgo.
 - **Checksums:** every download is checked against the SHA-256 from the tool's official release.
+- **golangci-lint is built from source** with the image's Go, because the release binary embeds an older Go standard library with fixed HIGH CVEs. Its modules are verified by the Go checksum database (`sum.golang.org`). To bump it, change only `GOLANGCI_LINT_VERSION`.
 - **`GOTOOLCHAIN=local`:** a `go.mod` asking for a newer Go fails instead of downloading a toolchain nobody pinned.
 - **Platform:** `linux/amd64` only.
 
