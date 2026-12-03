@@ -10,9 +10,9 @@ ARG BUN_SHA256=94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb
 ARG ZOLA_VERSION=0.23.6
 ARG ZOLA_SHA256=8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4
 
-# gcc and libc6-dev: `go test -race` needs cgo.
+# gcc and libc6-dev: `go test -race` needs cgo. python3: the docs checks, standard library only.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl gcc git libc6-dev make unzip \
+ && apt-get install -y --no-install-recommends ca-certificates curl gcc git libc6-dev make python3 unzip \
  && rm -rf /var/lib/apt/lists/*
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
@@ -27,6 +27,8 @@ RUN fetch() { curl -fsSLo "$1" "$2" && echo "$3  $1" | sha256sum -c -; }; \
     tar -xzf trivy.tgz -C /usr/local/bin trivy; \
     fetch bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" "$BUN_SHA256"; \
     unzip -j bun.zip bun-linux-x64/bun -d /usr/local/bin; \
+    # bunx is bun under another name; bun's own installer makes the same link.
+    ln -s bun /usr/local/bin/bunx; \
     fetch zola.tgz "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz" "$ZOLA_SHA256"; \
     tar -xzf zola.tgz -C /usr/local/bin zola; \
     rm -rf /tmp/tools
@@ -36,7 +38,7 @@ WORKDIR /
 ENV PATH=/usr/local/go/bin:/root/go/bin:$PATH \
     GOTOOLCHAIN=local
 
-RUN go version && golangci-lint version && trivy --version && bun --version && zola --version
+RUN go version && golangci-lint version && trivy --version && bun --version && bunx --version && python3 --version && zola --version
 
 LABEL org.opencontainers.image.source="https://github.com/raitonbl/build-ubuntu" \
       org.opencontainers.image.description="CI image bzxdc on Ubuntu 26.04 with Go, golangci-lint, trivy, bun and zola"
